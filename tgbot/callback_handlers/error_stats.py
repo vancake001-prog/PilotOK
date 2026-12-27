@@ -1,4 +1,4 @@
-﻿import logging
+import logging
 
 from aiogram import Router
 from aiogram.fsm.context import FSMContext

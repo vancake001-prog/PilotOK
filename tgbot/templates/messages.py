@@ -1,4 +1,4 @@
-﻿import textwrap
+import textwrap
 from html import escape
 
 from aiogram.types import InlineKeyboardMarkup, InlineKeyboardButton
