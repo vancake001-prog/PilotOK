@@ -17,9 +17,9 @@ from aiogram.types import InlineKeyboardButton as Button, InlineKeyboardMarkup a
 from playerokapi.listener.events import EventTypes
 
 PREFIX = 'ai_helper'
-VERSION = '1.0.0'
+VERSION = '1.1.0-beta.1'
 NAME = 'ИИ-помощник (API)'
-DESCRIPTION = 'Автоответы через любой OpenAI-совместимый API (OpenAI, OpenRouter, Groq, DeepSeek). Модель выбирает только готовый ответ из вашего FAQ.'
+DESCRIPTION = 'Автоответы через любой OpenAI-совместимый API (OpenAI, OpenRouter, Groq, DeepSeek). Поддерживает свой системный промпт и выбор ответа из FAQ.'
 AUTHORS = 'PilotOK'
 LINKS = ''
 ROOT = Path(__file__).resolve().parent.parent
@@ -54,6 +54,7 @@ def load():
         data.setdefault('base_url', DEFAULT_URL)
         data.setdefault('model', DEFAULT_MODEL)
         data.setdefault('api_key', '')
+        data.setdefault('system_prompt', '')
         data.setdefault('faq', {})
         data.setdefault('seen', {})
         return data
@@ -63,6 +64,7 @@ def load():
             'base_url': os.getenv('AI_BASE_URL', DEFAULT_URL),
             'model': os.getenv('AI_MODEL', DEFAULT_MODEL),
             'api_key': '',
+            'system_prompt': '',
             'faq': {},
             'seen': {},
         }
@@ -102,17 +104,20 @@ def screen_home(d):
     on = bool(d.get('enabled'))
     key_ok = 'задан ✅' if _get_key(d) else 'не задан ❌'
     faq_cnt = len(d.get('faq', {}))
+    prompt_ok = 'задан ✅' if (d.get('system_prompt') or '').strip() else 'по умолчанию'
     lines = [
         f'🤖 ИИ-помощник (API) · v{VERSION}',
         f'Статус: {"● включено" if on else "○ выключено"}',
         f'API-ключ: {key_ok}',
         f'Сервер: {d.get("base_url")}',
         f'Модель: {d.get("model")}',
+        f'Промпт: {prompt_ok}',
         f'Ответов в FAQ: {faq_cnt}',
     ]
     kb = Keyboard(inline_keyboard=[
         [_btn('🔑 API-ключ', 'set_key'), _btn('🌐 URL', 'set_url')],
-        [_btn('🧠 Модель', 'set_model'), _btn('📋 Добавить FAQ', 'add_faq')],
+        [_btn('🧠 Модель', 'set_model'), _btn('📝 Промпт', 'set_prompt')],
+        [_btn('📋 Добавить FAQ', 'add_faq')],
         [_btn('ℹ️ Что за плагин', 'about'), _btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
         [Button(text='← К плагинам', callback_data='desk:plugins')],
     ])

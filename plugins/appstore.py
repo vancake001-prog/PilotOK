@@ -17,9 +17,9 @@ from playerokapi.enums import ItemDealStatuses
 from playerokapi.listener.events import EventTypes
 
 PREFIX = 'appstore'
-VERSION = '1.1.0'
+VERSION = '1.2.0-beta.1'
 NAME = 'App Store Коды'
-DESCRIPTION = 'Автовыдача подарочных кодов App Store (INR, USD, TRY, EUR) по номиналу с привязкой к товару и автозавершением заказа.'
+DESCRIPTION = 'Автовыдача подарочных кодов App Store (48 стран с флагами и валютами) по номиналу с привязкой к товару и автозавершением заказа.'
 AUTHORS = 'PilotOK'
 LINKS = ''
 ROOT = Path(__file__).resolve().parent.parent
@@ -28,7 +28,21 @@ LOCK = threading.RLock()
 LOG = logging.getLogger('seal.appstore')
 router = Router(name=PREFIX)
 
-CURRENCIES = ['INR', 'USD', 'TRY', 'EUR']
+COUNTRIES = [
+    ('AU', '🇦🇺', 'AUD'), ('AT', '🇦🇹', 'EUR'), ('AR', '🇦🇷', 'ARS'), ('BR', '🇧🇷', 'BRL'),
+    ('BE', '🇧🇪', 'EUR'), ('GB', '🇬🇧', 'GBP'), ('VN', '🇻🇳', 'VND'), ('DE', '🇩🇪', 'EUR'),
+    ('HK', '🇭🇰', 'HKD'), ('EU', '🇪🇺', 'EUR'), ('IL', '🇮🇱', 'ILS'), ('ES', '🇪🇸', 'EUR'),
+    ('IT', '🇮🇹', 'EUR'), ('IE', '🇮🇪', 'EUR'), ('IN', '🇮🇳', 'INR'), ('ID', '🇮🇩', 'IDR'),
+    ('KZ', '🇰🇿', 'KZT'), ('CA', '🇨🇦', 'CAD'), ('QA', '🇶🇦', 'QAR'), ('CN', '🇨🇳', 'CNY'),
+    ('CO', '🇨🇴', 'COP'), ('CR', '🇨🇷', 'CRC'), ('KW', '🇰🇼', 'KWD'), ('MY', '🇲🇾', 'MYR'),
+    ('MX', '🇲🇽', 'MXN'), ('NL', '🇳🇱', 'EUR'), ('NZ', '🇳🇿', 'NZD'), ('NO', '🇳🇴', 'NOK'),
+    ('AE', '🇦🇪', 'AED'), ('PE', '🇵🇪', 'PEN'), ('PL', '🇵🇱', 'PLN'), ('PT', '🇵🇹', 'EUR'),
+    ('RU', '🇷🇺', 'RUB'), ('SA', '🇸🇦', 'SAR'), ('SG', '🇸🇬', 'SGD'), ('US', '🇺🇸', 'USD'),
+    ('TH', '🇹🇭', 'THB'), ('TW', '🇹🇼', 'TWD'), ('TR', '🇹🇷', 'TRY'), ('UY', '🇺🇾', 'UYU'),
+    ('FI', '🇫🇮', 'EUR'), ('PH', '🇵🇭', 'PHP'), ('FR', '🇫🇷', 'EUR'), ('CL', '🇨🇱', 'CLP'),
+    ('CH', '🇨🇭', 'CHF'), ('KR', '🇰🇷', 'KRW'), ('ZA', '🇿🇦', 'ZAR'), ('JP', '🇯🇵', 'JPY'),
+]
+CURRENCIES = list(dict.fromkeys(cur for _, _, cur in COUNTRIES))
 AMOUNTS = ['100', '250', '500', '1000']
 DEFAULT_MSG = 'Спасибо за покупку!\nВаш код App Store ({name}):\n{code}\n\nЕсли возникнут вопросы — напишите в этот чат.'
 DENIED = 'Нет доступа. Войдите в PilotOK. Если пользователей несколько, задайте PILOTOK_OWNER_ID на сервере.'
