@@ -41,4 +41,16 @@ class Tests(IsolatedAsyncioTestCase):
   self.config();self.assertTrue(d.stop_all());self.assertFalse(d.enabled('ai'))
  def test_stats(self):
   self.config('cost 10');sys.modules['plbot.stats']=Obj(get_stats=lambda:Obj(sales_month_sum=100,refund_month_sum=25,raises_month_sum=5));self.assertIn('60.00',d.report(d.load()))
+ def test_appstore_countries(self):
+  from plugins import appstore as a
+  self.assertEqual(len(a.COUNTRIES),48)
+ def test_emoji_styles(self):
+  from tgbot.templates import premium_emoji as pe
+  for name in ('NewsEmoji','tgmacicons','TgAndroidIcons','iconemoji1','GiftNews_icons'):
+   self.assertIn(name,pe.STYLE_PACKS)
+  self.assertEqual(pe.set_style('tgmacicons'),'tgmacicons')
+  self.assertEqual(pe.get_style(),'tgmacicons')
+ def test_ai_helper_prompt_default(self):
+  from plugins import ai_helper as ai
+  self.assertIn('system_prompt',ai.load())
 if __name__=='__main__':main()

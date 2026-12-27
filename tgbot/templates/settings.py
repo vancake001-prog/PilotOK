@@ -13,14 +13,14 @@ def settings_text():
     cookies_status = "Привязаны" if str(config["playerok"]["api"].get("cookies") or "").strip() else "❌ Не заданы"
     user_agent = config["playerok"]["api"]["user_agent"] or "❌ Не задано"
     txt = textwrap.dedent(f"""
-        ⚙️ <b>Настройки</b>
+        ⚙️ <b>Настройки PilotOK</b>
 
-        <b>Основные настройки:</b>
+        <b>Подключение Playerok:</b>
         ┣ Cookies: <b>{cookies_status}</b>
         ┣ Токен: <b>{token}</b>
         ┗ User-Agent: <b>{user_agent}</b>
 
-        Перемещайтесь по разделам ниже, чтобы изменить значения параметров ↓
+        Выберите раздел для настройки ↓
     """)
     return txt
 
