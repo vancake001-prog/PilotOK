@@ -1,0 +1,87 @@
+{
+    "playerok": {
+        "api": {
+            "token": "",
+            "cookies": "",
+            "user_id": "",
+            "username": "",
+            "user_agent": "",
+            "proxy": "",
+            "requests_timeout": 10,
+            "listener_requests_delay": 4
+        },
+        "watermark": {
+            "enabled": true,
+            "value": "🤖 PilotOK 🤖"
+        },
+        "read_chat": {
+            "enabled": true
+        },
+        "first_message": {
+            "enabled": false
+        },
+        "custom_commands": {
+            "enabled": true
+        },
+        "auto_deliveries": {
+            "enabled": true
+        },
+        "auto_restore_items": {
+            "enabled": false,
+            "expired": false,
+            "all": true
+        },
+        "auto_raise_items": {
+            "enabled": false,
+            "mode": "interval",
+            "interval_hours": 24.0,
+            "timings": [],
+            "all": true,
+            "source": "lots"
+        },
+        "auto_complete_deals": {
+            "enabled": false,
+            "all": true
+        },
+        "auto_reminder": {
+            "enabled": false,
+            "interval_hours": 24.0,
+            "max_reminders": 3,
+            "message_text": "⏰ Пожалуйста, подтвердите сделку, вы уже получили свой товар!\n🔗 {deal_link}"
+        },
+        "review_monitoring": {
+            "enabled": true,
+            "wait_minutes": 10,
+            "check_interval": 30
+        },
+        "month_goal": 0.0,
+        "tg_logging": {
+            "enabled": true,
+            "chat_id": "",
+            "events": {
+                "new_user_message": true,
+                "new_system_message": true,
+                "new_deal": true,
+                "new_review": true,
+                "new_problem": true,
+                "deal_status_changed": true,
+                "item_raised": true
+            }
+        }
+    },
+    "telegram": {
+        "api": {
+            "token": "",
+            "mode": "",
+            "proxy": "",
+            "custom_api_url": "",
+            "auto_fallback": true
+        },
+        "bot": {
+            "password": "",
+            "password_auth_enabled": true,
+            "signed_users": [],
+            "evening_digest_enabled": true
+        }
+    }
+}
