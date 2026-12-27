@@ -170,16 +170,15 @@ def screen(d, level, page='home'):
             [btn('🍎 App Store · v1.1.0', 'open_appstore')],
             [btn('⭐ Telegram (Звёзды/Подарки) · v1.0.0', 'open_tggifts')],
             [btn(f'🧩 Пульт (Telegram) · v{VERSION}', 'home')],
-            [btn('ℹ️ Что за плагин', 'about')],
         ]
         return '🧩 Плагины PilotOK\nВыберите плагин для настройки:', Keyboard(inline_keyboard=rows)
     if page == 'about':
-        return f'ℹ️ {NAME} · v{VERSION}\n\n{DESCRIPTION}', Keyboard(inline_keyboard=[[btn('← К плагинам', 'plugins')]])
+        return f'ℹ️ {NAME} · v{VERSION}\n\n{DESCRIPTION}', Keyboard(inline_keyboard=[[btn('← Назад', 'home')]])
     if page not in allowed:
         buttons = [btn(('● ' if k in d['on'] else '○ ')+NAMES[k], k) for k in allowed]
         rows = [buttons[i:i+2] for i in range(0,len(buttons),2)]
         if owner:
-            rows.append([btn('Остановить модули','stop')])
+            rows.append([btn('Остановить модули','stop'), btn('ℹ️ Что за плагин','about')])
         rows.append([btn('← К плагинам','plugins')])
         return '🧩 Пульт продавца\n● включено   ○ выключено\nВыберите модуль для настройки.', Keyboard(inline_keyboard=rows)
     on = page in d['on']
