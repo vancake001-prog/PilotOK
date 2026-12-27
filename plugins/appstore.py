@@ -212,10 +212,25 @@ def screen_home(d):
     return '\n'.join(lines)[:3800], kb
 
 
-def screen_gift():
-    row = [_btn(cur, f'cur:{cur}') for cur in CURRENCIES]
-    kb = Keyboard(inline_keyboard=[row[:2], row[2:], [_btn('➕ Свой номинал/валюта', 'custom_key')], [_btn('← Назад', 'home')]])
-    return '🎁 Gift Card — выберите валюту или создайте свою позицию:', kb
+def screen_gift(page: int = 0):
+    per_page = 12
+    total_pages = max(1, (len(COUNTRIES) + per_page - 1) // per_page)
+    page = max(0, min(page, total_pages - 1))
+    chunk = COUNTRIES[page * per_page : (page + 1) * per_page]
+    rows = []
+    for i in range(0, len(chunk), 3):
+        rows.append([_btn(f'{flag} {cur}', f'cur:{cur}') for _, flag, cur in chunk[i:i + 3]])
+    nav = []
+    if page > 0:
+        nav.append(_btn('←', f'gift_page:{page - 1}'))
+    nav.append(_btn(f'{page + 1}/{total_pages}', f'gift_page:{page}'))
+    if page < total_pages - 1:
+        nav.append(_btn('→', f'gift_page:{page + 1}'))
+    rows.append(nav)
+    rows.append([_btn('➕ Свой номинал/валюта', 'custom_key')])
+    rows.append([_btn('← Назад', 'home')])
+    kb = Keyboard(inline_keyboard=rows)
+    return f'🎁 Gift Card — выберите страну/валюту ({page + 1}/{total_pages}):', kb
 
 
 def screen_history(d: dict):
@@ -396,7 +411,13 @@ async def callback(callback):
         text, kb = screen_home(load())
     elif action == 'gift':
         _STATE.pop(uid, None)
-        text, kb = screen_gift()
+        text, kb = screen_gift(0)
+    elif action.startswith('gift_page:'):
+        try:
+            page = int(action.split(':', 1)[1])
+        except ValueError:
+            page = 0
+        text, kb = screen_gift(page)
     elif action == 'history':
         _STATE.pop(uid, None)
         text, kb = screen_history(load())
