@@ -190,9 +190,9 @@ def screen_home(d):
     else:
         lines.append('Коды пока не добавлены. Нажмите «Gift Card» ↓')
     kb = Keyboard(inline_keyboard=[
-        [_btn('🎁 Gift Card (пополнить)', 'gift'), _btn('ℹ️ Что за плагин', 'about')],
-        [_btn('✉️ Текст выдачи', 'msg_edit'), _btn('Автозавершение: ' + ('ВКЛ' if confirm else 'ВЫКЛ'), 'confirm')],
-        [_btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
+        [_btn('🎁 Gift Card (пополнить)', 'gift'), _btn('📜 История', 'history')],
+        [_btn('✉️ Текст выдачи', 'msg_edit'), _btn('ℹ️ Что за плагин', 'about')],
+        [_btn('Автозавершение: ' + ('ВКЛ' if confirm else 'ВЫКЛ'), 'confirm'), _btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
         [Button(text='← К плагинам', callback_data='desk:plugins')],
     ])
     return '\n'.join(lines)[:3800], kb
@@ -200,8 +200,21 @@ def screen_home(d):
 
 def screen_gift():
     row = [_btn(cur, f'cur:{cur}') for cur in CURRENCIES]
-    kb = Keyboard(inline_keyboard=[row[:2], row[2:], [_btn('← Назад', 'home')]])
-    return '🎁 Gift Card — выберите валюту:', kb
+    kb = Keyboard(inline_keyboard=[row[:2], row[2:], [_btn('➕ Свой номинал/валюта', 'custom_key')], [_btn('← Назад', 'home')]])
+    return '🎁 Gift Card — выберите валюту или создайте свою позицию:', kb
+
+
+def screen_history(d: dict):
+    items = d.get('issued', [])[-10:]
+    if not items:
+        text = '📜 История выдач\n\nПока ни одного кода не выдано.'
+    else:
+        lines = ['📜 Последние выдачи (до 10):', '']
+        for it in reversed(items):
+            t = str(it.get('time', ''))[-8:]
+            lines.append(f'• [{t}] {it.get("key","").upper()} — @{it.get("user") or "?"} (#{it.get("deal_id")})')
+        text = '\n'.join(lines)
+    return text[:3800], Keyboard(inline_keyboard=[[_btn('← Назад', 'home')]])
 
 
 def screen_amounts(cur: str, d: dict):
@@ -328,6 +341,15 @@ async def state_input(message):
         _STATE.pop(uid, None)
         text, kb = screen_home(load())
         await message.answer('Текст выдачи обновлён.\n\n' + text, reply_markup=kb, parse_mode=None)
+    elif mode == 'custom_key':
+        key = raw.replace(' ', '').casefold()[:32]
+        if not key:
+            return
+        with edit() as d:
+            d['codes'].setdefault(key, [])
+        _STATE.pop(uid, None)
+        text, kb = screen_key(key, load())
+        await message.answer(f'Создана позиция: {key.upper()}\n\n{text}', reply_markup=kb, parse_mode=None)
 
 
 @router.callback_query(F.data.startswith('appstore:'))
@@ -361,6 +383,13 @@ async def callback(callback):
     elif action == 'gift':
         _STATE.pop(uid, None)
         text, kb = screen_gift()
+    elif action == 'history':
+        _STATE.pop(uid, None)
+        text, kb = screen_history(load())
+    elif action == 'custom_key':
+        _STATE[uid] = {'mode': 'custom_key'}
+        text = '➕ Отправьте свой ключ позиции (например: `2000inr` или `50brl`):'
+        kb = Keyboard(inline_keyboard=[[_btn('❌ Отмена', 'gift')]])
     elif action.startswith('cur:'):
         cur = action.split(':', 1)[1].upper()
         text, kb = screen_amounts(cur, load())
