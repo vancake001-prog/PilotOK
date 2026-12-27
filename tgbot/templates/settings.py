@@ -35,6 +35,7 @@ def settings_kb():
         [_ib("🔖 Команды", calls.CustomCommandsPagination(page=0).pack(), "🔖")],
         [_ib("🔜 Авто-выдача", calls.AutoDeliveriesPagination(page=0).pack(), "🔜")],
         [_ib("🔔 Настройки Уведомлений", calls.SettingsNavigation(to="notifications").pack(), "🔔")],
+        [_ib("🎨 Стиль эмодзи", "desk:emoji_style", "🎨")],
         [_ib("👥 Пользователи", calls.SettingsNavigation(to="users").pack(), "👀")],
         [
         _ib("⬅️ Назад", calls.MenuPagination(page=0).pack(), "⬅️"),

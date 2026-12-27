@@ -40,12 +40,38 @@ def _rebuild_ids(style: str) -> None:
         _IDS = merged
 
 
+_STYLE_FILE = os.path.join(
+    os.path.dirname(os.path.dirname(os.path.dirname(__file__))),
+    "storage",
+    "emoji_style.txt",
+)
+
+
+def _load_saved_style() -> str:
+    env_style = os.getenv("PILOTOK_EMOJI_STYLE", "").strip()
+    if env_style in STYLE_PACKS:
+        return env_style
+    try:
+        saved = open(_STYLE_FILE, encoding="utf-8").read().strip()
+        if saved in STYLE_PACKS:
+            return saved
+    except Exception:
+        pass
+    return "NewsEmoji"
+
+
 def get_style() -> str:
     return _ACTIVE_STYLE
 
 
 def set_style(style: str) -> str:
     _rebuild_ids(style)
+    try:
+        os.makedirs(os.path.dirname(_STYLE_FILE), exist_ok=True)
+        with open(_STYLE_FILE, "w", encoding="utf-8") as f:
+            f.write(_ACTIVE_STYLE)
+    except Exception:
+        pass
     return _ACTIVE_STYLE
 
 
@@ -54,7 +80,7 @@ try:
               encoding="utf-8") as f:
         _raw = json.load(f)
     _RAW_PACKS = _raw.get("packs") or {}
-    _rebuild_ids(os.getenv("PILOTOK_EMOJI_STYLE", "NewsEmoji"))
+    _rebuild_ids(_load_saved_style())
     if not _IDS:
         _IDS = _raw.get("ids", {})
 except Exception:
