@@ -110,6 +110,11 @@ async def callback_panic_stop_all_yes(callback: CallbackQuery, state: FSMContext
         with tggifts.edit() as d:
             d['enabled'] = False
         turned_off.append('Telegram Звёзды/Подарки')
+    ai_helper = sys.modules.get('plugins.ai_helper')
+    if ai_helper and ai_helper.is_enabled():
+        with ai_helper.edit() as d:
+            d['enabled'] = False
+        turned_off.append('ИИ-помощник (API)')
     await throw_float_message(
         state=state, message=callback.message,
         text=templ.panic_done_text(turned_off), reply_markup=templ.panic_done_kb(),

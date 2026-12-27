@@ -169,6 +169,7 @@ def screen(d, level, page='home'):
         rows = [
             [btn('🍎 App Store · v1.1.0', 'open_appstore')],
             [btn('⭐ Telegram (Звёзды/Подарки) · v1.0.0', 'open_tggifts')],
+            [btn('🤖 ИИ-помощник (API) · v1.0.0', 'open_ai_helper')],
             [btn(f'🧩 Пульт (Telegram) · v{VERSION}', 'home')],
         ]
         return '🧩 Плагины PilotOK\nВыберите плагин для настройки:', Keyboard(inline_keyboard=rows)
@@ -261,6 +262,14 @@ async def callback(callback):
             t, k = tggifts.screen_home(tggifts.load())
             return await msg.edit_text(t, reply_markup=k, parse_mode=None)
         return await callback.answer('Плагин Telegram Звёзды/Подарки не загружен.', show_alert=True)
+    if action == 'open_ai_helper':
+        import sys
+        ai_helper = sys.modules.get('plugins.ai_helper')
+        if ai_helper:
+            await callback.answer()
+            t, k = ai_helper.screen_home(ai_helper.load())
+            return await msg.edit_text(t, reply_markup=k, parse_mode=None)
+        return await callback.answer('Плагин ИИ-помощник не загружен.', show_alert=True)
     with edit() as d:
         level = role(uid,d)
         if level=='owner':
