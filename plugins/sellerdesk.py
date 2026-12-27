@@ -165,11 +165,21 @@ def screen(d, level, page='home'):
         return Button(text=label,callback_data='desk:'+action)
     owner = level == 'owner'
     allowed = list(NAMES) if owner else ['stock','stats']
+    if page == 'plugins':
+        rows = [
+            [btn('🍎 App Store · v1.1.0', 'open_appstore')],
+            [btn(f'🧩 Пульт (Telegram) · v{VERSION}', 'home')],
+            [btn('ℹ️ Что за плагин', 'about')],
+        ]
+        return '🧩 Плагины PilotOK\nВыберите плагин для настройки:', Keyboard(inline_keyboard=rows)
+    if page == 'about':
+        return f'ℹ️ {NAME} · v{VERSION}\n\n{DESCRIPTION}', Keyboard(inline_keyboard=[[btn('← К плагинам', 'plugins')]])
     if page not in allowed:
         buttons = [btn(('● ' if k in d['on'] else '○ ')+NAMES[k], k) for k in allowed]
         rows = [buttons[i:i+2] for i in range(0,len(buttons),2)]
         if owner:
             rows.append([btn('Остановить модули','stop')])
+        rows.append([btn('← К плагинам','plugins')])
         return '🧩 Пульт продавца\n● включено   ○ выключено\nВыберите модуль для настройки.', Keyboard(inline_keyboard=rows)
     on = page in d['on']
     text = NAMES[page] + (' · включено' if on else ' · выключено')+'\n\n'+HELP[page]
@@ -235,6 +245,14 @@ async def callback(callback):
     if not msg or msg.chat.type!='private' or msg.chat.id!=uid or not active():
         return await callback.answer('Откройте активный плагин в личном чате.',show_alert=True)
     action = callback.data[5:]
+    if action == 'open_appstore':
+        import sys
+        appstore = sys.modules.get('plugins.appstore')
+        if appstore:
+            await callback.answer()
+            t, k = appstore.screen_home(appstore.load())
+            return await msg.edit_text(t, reply_markup=k, parse_mode=None)
+        return await callback.answer('Плагин App Store не загружен.', show_alert=True)
     with edit() as d:
         level = role(uid,d)
         if level=='owner':
