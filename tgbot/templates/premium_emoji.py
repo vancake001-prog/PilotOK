@@ -10,21 +10,53 @@ import json
 import os
 import re
 
+STYLE_PACKS = {
+    "NewsEmoji": "https://t.me/addemoji/NewsEmoji",
+    "tgmacicons": "https://t.me/addemoji/tgmacicons",
+    "TgAndroidIcons": "https://t.me/addemoji/TgAndroidIcons",
+    "iconemoji1": "https://t.me/addemoji/iconemoji1",
+    "GiftNews_icons": "https://t.me/addemoji/GiftNews_icons",
+}
+
+_ACTIVE_STYLE = "NewsEmoji"
+_RAW_PACKS: dict = {}
 _IDS: dict = {}
+
+
+def _rebuild_ids(style: str) -> None:
+    global _IDS, _ACTIVE_STYLE
+    _ACTIVE_STYLE = style if style in STYLE_PACKS else "NewsEmoji"
+    pack = (_RAW_PACKS.get(_ACTIVE_STYLE) or {}).get("map") or {}
+    if pack:
+        _IDS = {str(k).replace("\ufe0f", ""): v for k, v in pack.items()}
+    else:
+        merged: dict = {}
+        for _pname, _pack in _RAW_PACKS.items():
+            if _pname == "NewsEmoji":
+                continue
+            merged.update({str(k).replace("\ufe0f", ""): v for k, v in (_pack.get("map") or {}).items()})
+        _news = _RAW_PACKS.get("NewsEmoji") or {}
+        merged.update({str(k).replace("\ufe0f", ""): v for k, v in (_news.get("map") or {}).items()})
+        _IDS = merged
+
+
+def get_style() -> str:
+    return _ACTIVE_STYLE
+
+
+def set_style(style: str) -> str:
+    _rebuild_ids(style)
+    return _ACTIVE_STYLE
+
+
 try:
     with open(os.path.join(os.path.dirname(__file__), "premium_emoji_ids.json"),
               encoding="utf-8") as f:
         _raw = json.load(f)
-    # Единый красочный стиль: NewsEmoji ВЫИГРЫВАЕТ при совпадении эмодзи
-    # (tgmacicons — белые/монохромные, юзер просил «какие-то одни»).
-    _merged: dict = {}
-    for _pname, _pack in (_raw.get("packs") or {}).items():
-        if _pname == "NewsEmoji":
-            continue
-        _merged.update({str(k).replace("\ufe0f", ""): v for k, v in (_pack.get("map") or {}).items()})
-    _news = (_raw.get("packs") or {}).get("NewsEmoji") or {}
-    _merged.update({str(k).replace("\ufe0f", ""): v for k, v in (_news.get("map") or {}).items()})
-    _IDS = _merged or _raw.get("ids", {})
+    _RAW_PACKS = _raw.get("packs") or {}
+    _rebuild_ids(os.getenv("PILOTOK_EMOJI_STYLE", "NewsEmoji"))
+    if not _IDS:
+        _IDS = _raw.get("ids", {})
 except Exception:
     _IDS = {}
 
