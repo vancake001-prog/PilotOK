@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="PilotOK Logo" width="160" />
+</p>
+
 # PilotOK
 
 Помощник продавца для **Playerok** с модульной автоматизацией магазина через Telegram (`/desk`).
