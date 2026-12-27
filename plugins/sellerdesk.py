@@ -168,6 +168,7 @@ def screen(d, level, page='home'):
     if page == 'plugins':
         rows = [
             [btn('🍎 App Store · v1.1.0', 'open_appstore')],
+            [btn('⭐ Telegram (Звёзды/Подарки) · v1.0.0', 'open_tggifts')],
             [btn(f'🧩 Пульт (Telegram) · v{VERSION}', 'home')],
             [btn('ℹ️ Что за плагин', 'about')],
         ]
@@ -253,6 +254,14 @@ async def callback(callback):
             t, k = appstore.screen_home(appstore.load())
             return await msg.edit_text(t, reply_markup=k, parse_mode=None)
         return await callback.answer('Плагин App Store не загружен.', show_alert=True)
+    if action == 'open_tggifts':
+        import sys
+        tggifts = sys.modules.get('plugins.tggifts')
+        if tggifts:
+            await callback.answer()
+            t, k = tggifts.screen_home(tggifts.load())
+            return await msg.edit_text(t, reply_markup=k, parse_mode=None)
+        return await callback.answer('Плагин Telegram Звёзды/Подарки не загружен.', show_alert=True)
     with edit() as d:
         level = role(uid,d)
         if level=='owner':
