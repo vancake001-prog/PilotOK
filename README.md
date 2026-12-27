@@ -1,10 +1,14 @@
 <p align="center">
-  <img src="assets/logo.png" alt="PilotOK Logo" width="160" />
+  <img src="assets/pilot.jpg" alt="PilotOK Logo" width="220" />
 </p>
 
 # PilotOK
 
 Помощник продавца для **Playerok** с модульной автоматизацией магазина через Telegram (`/desk`).
+
+<p align="center">
+  <img src="assets/menu.png" alt="PilotOK Menu" width="460" />
+</p>
 
 > **Важно:** в репозитории сейчас хранится набор обновлённых файлов **PilotOK 1.2.15** (4 файла ядра/шаблонов + плагин `plugins/sellerdesk.py`), без `app.py` и остальных файлов базового бота.
 
