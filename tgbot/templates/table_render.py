@@ -9,6 +9,7 @@
 import hashlib
 import html
 import json
+import os
 import re
 from pathlib import Path
 
@@ -32,7 +33,7 @@ def _cache_dir() -> Path:
 
 try:
     from PIL import Image, ImageDraw, ImageFont
-    _PIL_OK = True
+    _PIL_OK = os.getenv("PILOTOK_IMAGE_TABLES", "0") == "1"
 except Exception:
     _PIL_OK = False
 
