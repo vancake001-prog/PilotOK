@@ -167,12 +167,27 @@ def screen(d, level, page='home'):
     allowed = list(NAMES) if owner else ['stock','stats']
     if page == 'plugins':
         rows = [
-            [btn('🍎 App Store · v1.1.0', 'open_appstore')],
+            [btn('🍎 App Store · v1.2.0-beta.1', 'open_appstore')],
             [btn('⭐ Telegram (Звёзды/Подарки) · v1.0.0', 'open_tggifts')],
-            [btn('🤖 ИИ-помощник (API) · v1.0.0', 'open_ai_helper')],
+            [btn('🤖 ИИ-помощник (API) · v1.1.0-beta.1', 'open_ai_helper')],
             [btn(f'🧩 Пульт (Telegram) · v{VERSION}', 'home')],
+            [btn('🎨 Стиль эмодзи', 'emoji_style')],
         ]
         return '🧩 Плагины PilotOK\nВыберите плагин для настройки:', Keyboard(inline_keyboard=rows)
+    if page == 'emoji_style':
+        from tgbot.templates import premium_emoji
+        cur = premium_emoji.get_style()
+        rows = []
+        for pname in premium_emoji.STYLE_PACKS:
+            mark = '● ' if pname == cur else '○ '
+            rows.append([btn(f'{mark}{pname}', f'set_emoji:{pname}')])
+        rows.append([btn('← К плагинам', 'plugins')])
+        return (
+            f'🎨 Стиль премиум-эмодзи\n'
+            f'Текущий: {cur}\n\n'
+            f'Выберите единый набор стикеров — все иконки будут в одном стиле:',
+            Keyboard(inline_keyboard=rows),
+        )
     if page == 'about':
         return f'ℹ️ {NAME} · v{VERSION}\n\n{DESCRIPTION}', Keyboard(inline_keyboard=[[btn('← Назад', 'home')]])
     if page not in allowed:
@@ -275,6 +290,11 @@ async def callback(callback):
         if level=='owner':
             if action=='stop':
                 d['on'].clear()
+            elif action.startswith('set_emoji:'):
+                from tgbot.templates import premium_emoji
+                chosen = action.split(':', 1)[1]
+                premium_emoji.set_style(chosen)
+                action = 'emoji_style'
             elif action.startswith(('on:','off:')):
                 op,action = action.split(':',1)
                 if action in NAMES:
