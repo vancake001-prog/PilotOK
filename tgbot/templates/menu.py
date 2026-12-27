@@ -246,7 +246,10 @@ def menu_kb(page: int = 0):
             _ib("Быстрый старт", "quickstart", "🚩"),
             _ib("Стоп-все", "panic_confirm", "⛔"),
         ])
-    rows.append([_ib("🧩 Плагины", "desk:home", "🧩")])
+    rows.append([
+        _ib("🧩 Плагины", "desk:plugins", "🧩"),
+        _ib("🍎 App Store", "appstore:home", "🍎"),
+    ])
     rows.append([_urlb("🆘 Поддержка", "🚨")])
 
     return InlineKeyboardMarkup(inline_keyboard=rows)

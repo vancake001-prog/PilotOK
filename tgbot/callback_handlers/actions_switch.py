@@ -100,6 +100,11 @@ async def callback_panic_stop_all_yes(callback: CallbackQuery, state: FSMContext
     desk = sys.modules.get('plugins.sellerdesk')
     if desk and desk.stop_all():
         turned_off.append('Пульт продавца')
+    appstore = sys.modules.get('plugins.appstore')
+    if appstore and appstore.is_enabled():
+        with appstore.edit() as d:
+            d['enabled'] = False
+        turned_off.append('App Store Коды')
     await throw_float_message(
         state=state, message=callback.message,
         text=templ.panic_done_text(turned_off), reply_markup=templ.panic_done_kb(),
