@@ -171,9 +171,20 @@ def screen(d, level, page='home'):
             [btn('⭐ Telegram (Звёзды/Подарки) · v1.0.0', 'open_tggifts')],
             [btn('🤖 ИИ-помощник (API) · v1.1.0-beta.1', 'open_ai_helper')],
             [btn(f'🧩 Пульт (Telegram) · v{VERSION}', 'home')],
-            [btn('🎨 Стиль эмодзи', 'emoji_style')],
+            [btn('🎨 Стиль эмодзи', 'emoji_style'), btn('🌙 Тихие часы', 'quiet')],
         ]
         return '🧩 Плагины PilotOK\nВыберите плагин для настройки:', Keyboard(inline_keyboard=rows)
+    if page == 'quiet':
+        q_on = bool(d.get('quiet_hours'))
+        return (
+            f'🌙 Тихие часы (00:00–08:00)\n'
+            f'Статус: {"● включено" if q_on else "○ выключено"}\n\n'
+            f'Когда включено — несрочные уведомления ночью не беспокоят (срочные заказы и споры приходят всегда).',
+            Keyboard(inline_keyboard=[
+                [btn('Выключить' if q_on else 'Включить', 'quiet_toggle')],
+                [btn('← К плагинам', 'plugins')],
+            ]),
+        )
     if page == 'emoji_style':
         from tgbot.templates import premium_emoji
         cur = premium_emoji.get_style()
@@ -290,6 +301,9 @@ async def callback(callback):
         if level=='owner':
             if action=='stop':
                 d['on'].clear()
+            elif action == 'quiet_toggle':
+                d['quiet_hours'] = not bool(d.get('quiet_hours'))
+                action = 'quiet'
             elif action.startswith('set_emoji:'):
                 from tgbot.templates import premium_emoji
                 chosen = action.split(':', 1)[1]

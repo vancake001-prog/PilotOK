@@ -207,8 +207,8 @@ def screen_home(d):
     kb = Keyboard(inline_keyboard=[
         [_btn('🎁 Gift Card (пополнить)', 'gift'), _btn('📜 История', 'history')],
         [_btn('✉️ Текст выдачи', 'msg_edit'), _btn('🧪 Тест выдачи', 'test_msg')],
-        [_btn('ℹ️ Что за плагин', 'about'), _btn('Автозавершение: ' + ('ВКЛ' if confirm else 'ВЫКЛ'), 'confirm')],
-        [_btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
+        [_btn('💾 Экспорт (JSON)', 'export'), _btn('ℹ️ Что за плагин', 'about')],
+        [_btn('Автозавершение: ' + ('ВКЛ' if confirm else 'ВЫКЛ'), 'confirm'), _btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
         [Button(text='← К плагинам', callback_data='desk:plugins'), Button(text='🏠 Главное меню', callback_data='menu')],
     ])
     return '\n'.join(lines)[:3800], kb
@@ -420,6 +420,12 @@ async def callback(callback):
         sample = tpl.format(name='App Store 500 TRY', code='XXXX-YYYY-ZZZZ-TEST')
         text = '🧪 Тест выдачи (код НЕ списан, сообщение никому не отправлено):\n\n' + sample
         kb = Keyboard(inline_keyboard=[[_btn('← Назад', 'home')]])
+    elif action == 'export':
+        from aiogram.types import BufferedInputFile
+        payload = json.dumps(load(), ensure_ascii=False, indent=2).encode('utf-8')
+        doc = BufferedInputFile(payload, filename='appstore_backup.json')
+        await msg.answer_document(doc, caption='💾 Бэкап App Store Коды (JSON)')
+        text, kb = screen_home(load())
     elif action.startswith('gift_page:'):
         try:
             page = int(action.split(':', 1)[1])

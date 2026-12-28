@@ -1,7 +1,7 @@
 from colorama import Fore
 
 # PilotOK — бот-помощник для продавца Playerok
-VERSION = "1.2.17-beta.8"
+VERSION = "1.2.17-beta.9"
 BOT_NAME = "PilotOK"
 BOT_TAGLINE = "Автопилот продаж на Playerok"
 
