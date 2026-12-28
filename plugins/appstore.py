@@ -200,14 +200,16 @@ def screen_home(d):
         for k, vals in sorted(d['codes'].items()):
             bind = d.get('bindings', {}).get(k)
             extra = f' → товар «{bind}»' if bind else ''
-            lines.append(f'• {k.upper()}: {len(vals)} шт.{extra}')
+            warn = ' ⚠️' if len(vals) < 3 else ''
+            lines.append(f'• {k.upper()}: {len(vals)} шт.{warn}{extra}')
     else:
         lines.append('Коды пока не добавлены. Нажмите «Gift Card» ↓')
     kb = Keyboard(inline_keyboard=[
         [_btn('🎁 Gift Card (пополнить)', 'gift'), _btn('📜 История', 'history')],
-        [_btn('✉️ Текст выдачи', 'msg_edit'), _btn('ℹ️ Что за плагин', 'about')],
-        [_btn('Автозавершение: ' + ('ВКЛ' if confirm else 'ВЫКЛ'), 'confirm'), _btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
-        [Button(text='← К плагинам', callback_data='desk:plugins')],
+        [_btn('✉️ Текст выдачи', 'msg_edit'), _btn('🧪 Тест выдачи', 'test_msg')],
+        [_btn('ℹ️ Что за плагин', 'about'), _btn('Автозавершение: ' + ('ВКЛ' if confirm else 'ВЫКЛ'), 'confirm')],
+        [_btn('Выключить' if on else 'Включить', 'off' if on else 'on')],
+        [Button(text='← К плагинам', callback_data='desk:plugins'), Button(text='🏠 Главное меню', callback_data='menu')],
     ])
     return '\n'.join(lines)[:3800], kb
 
@@ -412,6 +414,12 @@ async def callback(callback):
     elif action == 'gift':
         _STATE.pop(uid, None)
         text, kb = screen_gift(0)
+    elif action == 'test_msg':
+        d = load()
+        tpl = d.get('msg') or DEFAULT_MSG
+        sample = tpl.format(name='App Store 500 TRY', code='XXXX-YYYY-ZZZZ-TEST')
+        text = '🧪 Тест выдачи (код НЕ списан, сообщение никому не отправлено):\n\n' + sample
+        kb = Keyboard(inline_keyboard=[[_btn('← Назад', 'home')]])
     elif action.startswith('gift_page:'):
         try:
             page = int(action.split(':', 1)[1])
