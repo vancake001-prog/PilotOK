@@ -304,6 +304,33 @@ async def callback(callback):
         _STATE[uid] = 'faq'
         text = '📋 Отправьте пару в формате:\n`Вопрос | Ответ`'
         kb = Keyboard(inline_keyboard=[[_btn('❌ Отмена', 'home')]])
+    elif action == 'list_faq':
+        faq = load().get('faq', {})
+        if not faq:
+            text = '📂 Список FAQ\n\nПока пусто. Нажмите «📋 Добавить FAQ».'
+            kb = Keyboard(inline_keyboard=[[_btn('← Назад', 'home')]])
+        else:
+            keys = list(faq.keys())[:10]
+            lines = [f'📂 Список FAQ (всего: {len(faq)}):', '']
+            rows = []
+            for idx, q in enumerate(keys):
+                ans_short = str(faq[q])[:40].replace('\n', ' ')
+                lines.append(f'{idx + 1}. {q} → {ans_short}')
+                rows.append([_btn(f'🗑 Удалить #{idx + 1}', f'del_faq:{idx}')])
+            rows.append([_btn('← Назад', 'home')])
+            text = '\n'.join(lines)
+            kb = Keyboard(inline_keyboard=rows)
+    elif action.startswith('del_faq:'):
+        try:
+            idx = int(action.split(':', 1)[1])
+        except ValueError:
+            idx = -1
+        with edit() as d:
+            keys = list(d.get('faq', {}).keys())
+            if 0 <= idx < len(keys):
+                removed = keys[idx]
+                d['faq'].pop(removed, None)
+        text, kb = screen_home(load())
     else:
         text, kb = screen_home(load())
 
